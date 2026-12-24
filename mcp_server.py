@@ -17,5 +17,25 @@ def search_knowledge(query: str) -> list[dict]:
     """Retrieve relevant diagnostic guidance."""
     return retrieve(query)
 
+from native_trace import per_cpu, align
+from trace_metrics import summarize
+
+@server.tool()
+def analyze_turbostat(text: str) -> dict:
+    """Analyze supplied aggregate and per-CPU turbostat text; no file access."""
+    return {"aggregate":summarize(text,"turbostat"),"per_cpu":per_cpu(text)}
+
+@server.tool()
+def analyze_perfetto_export(text: str) -> dict:
+    """Analyze normalized Perfetto CSV supplied by the client."""
+    return summarize(text,"perfetto")
+
+@server.tool()
+def correlate_telemetry(events: list[dict], offsets: dict[str,float]) -> dict:
+    """Correlate supplied events using explicit clock offsets in seconds."""
+    if len(events)>1000:
+        raise ValueError("Too many events")
+    return align(events,offsets)
+
 if __name__ == "__main__":
     server.run(transport="stdio")

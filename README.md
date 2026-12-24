@@ -171,3 +171,15 @@ python trace_metrics.py perfetto sample_logs/traces/perfetto_candidate.csv --bas
 ```
 
 Dashboard: Perfetto and turbostat analysis section. API: POST /trace/metrics with kind, text and optional baseline. Reports include mean/min/max, sample counts, units, source line references and baseline deltas. Compare like-for-like workloads and sample intervals. All bundled traces are synthetic. Raw trace processing, automatic time alignment, AI interpretation of numeric summaries and actual hardware validation remain future work.
+
+## Native Perfetto and per-CPU analysis
+
+Optional local dependency: `pip install -r requirements-trace.txt`. The official Perfetto Python Trace Processor may download its native binary on first use. Analyze only trusted local traces; native processing is CLI-only and not exposed as a remote file-reading tool.
+
+```bash
+python native_trace.py perfetto captures/workload.perfetto-trace
+python native_trace.py turbostat sample_logs/traces/turbostat_per_cpu.txt
+python native_trace.py turbostat sample_logs/traces/turbostat_per_cpu.txt --ai
+```
+
+Fixed SQL covers scheduler runtime by CPU/UTID, runnable-state duration (a wakeup-to-run proxy, not exact wakeup latency), Android frame duration/jank labels, GPU slices, CPU frequency samples and idle-state transition counts. Missing tables/tracks are reported; idle transition counts are not time-weighted C-state residency. Per-CPU turbostat includes reported residency percentages. Query results are bounded and may omit events. Clock alignment helper accepts explicit per-source offsets in seconds; callers must convert Perfetto nanoseconds to seconds and establish clock anchors. It does not automatically synchronize captures. Optional LangGraph lexical RAG uses truncated metric evidence and returns unverified hypotheses. MCP accepts supplied text and event objects only, not raw paths or arbitrary SQL. Native binary execution and real trace schema compatibility require local validation; unit tests use a fake query adapter.
