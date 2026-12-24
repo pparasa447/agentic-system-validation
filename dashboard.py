@@ -46,3 +46,55 @@ if st.checkbox("Show local regression history"):
         st.dataframe(recent(Path.home() / ".validation_history.db"))
     except (OSError, sqlite3.Error):
         st.warning("History is unavailable.")
+
+from observability import investigate, compare, telemetry, power_delta, html_report
+from live_stream import stream_lines
+import asyncio
+import os
+import time
+
+st.header("Advanced observability")
+uploads=st.file_uploader("Multi-source sanitized logs",type=["log","txt"],accept_multiple_files=True,key="advanced")
+advanced_mode=st.selectbox("Advanced analysis mode",["rules","lexical","semantic"])
+if st.button("Analyze sources"):
+    st.session_state.pop("advanced_report",None)
+    try:
+        if len(uploads)>16 or sum(f.size for f in uploads)>8_000_000:
+            raise ValueError("Input too large")
+        sources={f"{i}:{f.name}":f.getvalue().decode("utf-8",errors="replace") for i,f in enumerate(uploads)}
+        st.session_state["advanced_report"]=investigate(sources,advanced_mode)
+    except (ValueError,OSError,RuntimeError,KeyError,TypeError):
+        st.error("Advanced analysis unavailable")
+if "advanced_report" in st.session_state:
+    result=st.session_state["advanced_report"]
+    st.dataframe(result["events"])
+    st.dataframe(result["correlations"])
+    st.dataframe(result["hypotheses"])
+    st.download_button("Download HTML report",html_report(result),"diagnostics.html","text/html")
+st.subheader("Regression comparison")
+base=st.text_area("Baseline log",max_chars=24000)
+candidate=st.text_area("Candidate log",max_chars=24000)
+if st.button("Compare builds"):
+    st.dataframe(compare({"baseline":base},{"candidate":candidate}))
+st.subheader("Hardware telemetry")
+if st.button("Sample telemetry for one second"):
+    first=telemetry()
+    time.sleep(1)
+    second=telemetry()
+    st.json({"snapshot":second,"power":power_delta(first,second)})
+st.subheader("Live capture")
+if os.environ.get("ENABLE_LIVE_CAPTURE")=="1":
+    source=st.selectbox("Live source",["linux","android"])
+    if st.button("Stream for 15 seconds"):
+        output=st.empty()
+        async def show():
+            lines=[]
+            async for line in stream_lines(source):
+                lines.append(line)
+                output.code("\n".join(lines[-100:]))
+        try:
+            asyncio.run(show())
+        except (OSError,ValueError):
+            st.error("Capture unavailable")
+else:
+    st.caption("Live capture disabled. Set ENABLE_LIVE_CAPTURE=1 only on a trusted local host.")

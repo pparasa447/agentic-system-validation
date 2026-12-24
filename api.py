@@ -19,3 +19,51 @@ def analyze_request(request: AnalysisRequest):
         return report(request.log, request.mode)
     except (OSError, ValueError, KeyError, TypeError, RuntimeError):
         raise HTTPException(503, "Analysis unavailable; check local model service and input.") from None
+
+from fastapi.responses import HTMLResponse, StreamingResponse
+from observability import investigate, compare, telemetry, html_report
+from live_stream import stream_lines
+import os
+import json
+
+class AdvancedRequest(BaseModel):
+    sources: dict[str,str] = Field(max_length=16)
+    mode: Literal["rules","lexical","semantic"] = "rules"
+
+class ComparisonRequest(BaseModel):
+    baseline: dict[str,str] = Field(max_length=16)
+    candidate: dict[str,str] = Field(max_length=16)
+
+@app.post("/advanced")
+def advanced_request(request: AdvancedRequest):
+    try:
+        return investigate(request.sources,request.mode)
+    except (ValueError,OSError,RuntimeError,KeyError,TypeError):
+        raise HTTPException(400,"Advanced analysis unavailable") from None
+
+@app.post("/compare")
+def comparison_request(request: ComparisonRequest):
+    try:
+        return compare(request.baseline,request.candidate)
+    except ValueError:
+        raise HTTPException(400,"Invalid comparison input") from None
+
+@app.post("/report/html",response_class=HTMLResponse)
+def report_html(request: AdvancedRequest):
+    return HTMLResponse(html_report(advanced_request(request)))
+
+@app.get("/telemetry")
+def telemetry_request():
+    return telemetry()
+
+@app.get("/stream/{source}")
+async def stream_request(source: Literal["linux","android"]):
+    if os.environ.get("ENABLE_LIVE_CAPTURE")!="1":
+        raise HTTPException(403,"Live capture disabled")
+    async def events():
+        try:
+            async for line in stream_lines(source):
+                yield "data: "+json.dumps({"line":line})+"\n\n"
+        except (OSError,ValueError):
+            yield 'data: {"error":"Capture unavailable"}\n\n'
+    return StreamingResponse(events(),media_type="text/event-stream")

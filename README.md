@@ -145,3 +145,16 @@ The ten-case synthetic baseline is designed to yield 90% exact match, 100% preci
 - Dependencies use version ranges, not a reproducible lockfile. See [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md).
 
 MIT licensed. Independent personal project; not affiliated with any employer.
+
+## Observability interfaces
+
+The dashboard now includes multi-file analysis, regression comparison, telemetry sampling, live capture and escaped standalone HTML reports. Advanced lexical/semantic modes use a bounded LangGraph retrieval/analysis graph per selected chunk.
+
+API: POST /advanced (sources mapping and mode), POST /compare (baseline and candidate mappings), POST /report/html (same body as /advanced), GET /telemetry, GET /stream/linux or /stream/android (SSE). Example:
+
+```bash
+curl -X POST http://localhost:8000/advanced -H 'Content-Type: application/json' -d '{"sources":{"kernel":"USB error"},"mode":"rules"}'
+ENABLE_LIVE_CAPTURE=1 streamlit run dashboard.py
+```
+
+Live streaming is opt-in, limited to 15 seconds or 1,000 lines per request, and displays raw logs; it does not run continuous AI inference. Enable only on trusted local hosts with journalctl or authorized adb access. Docker does not automatically expose host hardware or device logs. RAPL energy and supported GPU sysfs counters are read-only and may be unavailable; power estimates assume at most one counter wrap and no reset. Regression comparison counts detected events, not normalized rates or compliance outcomes. API is unauthenticated and intended for localhost only; use an external request-size limit if deploying behind a proxy. HTML reports contain supplied log evidence; review before sharing.
