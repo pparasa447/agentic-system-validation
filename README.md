@@ -29,7 +29,7 @@ source .venv/bin/activate
 pip install -r requirements-ai.txt
 ollama pull qwen2.5:3b
 python ai_validation.py sample_logs/system.log
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -p 'test_ai_validation.py' -v
 ```
 
 LangGraph runs a bounded classify → propose → report workflow. The local model proposes hypotheses; the verifier checks line references and attaches original evidence. It does not establish that the hypothesis is true. No commands are executed. CI uses a mock inference function, so real model quality and availability require separate local testing. Inputs are limited to 24,000 characters. The rule-only CLI still needs no dependencies.
@@ -47,6 +47,14 @@ The MCP server uses stdio; configure an MCP client to launch the Python interpre
 
 The retrieval baseline ranks five original diagnostic notes by token overlap and injects selected notes into the LLM context. This is lexical RAG, not embedding-based retrieval. The planner, retrieval, analyst and reporter are bounded graph nodes, with one LLM call; no autonomous hardware execution or independent multi-LLM agents yet. Tests mock inference and call tool functions directly; protocol and real-model testing remain outstanding.
 
+## Phase 4: Web application
+
+Install app dependencies with `pip install -r requirements-app.txt`. Run `streamlit run dashboard.py` for the dashboard or `uvicorn api:app` for REST endpoints and Swagger docs at http://127.0.0.1:8000/docs.
+
+Rules mode requires no model. Lexical and semantic modes require Ollama and `ollama pull qwen2.5:3b`; semantic mode also requires `ollama pull nomic-embed-text`. Semantic search uses an ephemeral Chroma collection with explicit local embeddings; it rebuilds the five-note index per request. Distances are not confidence scores.
+
+Docker: `docker compose up --build`. Dashboard: http://localhost:8501. API: http://localhost:8000/docs. For AI modes the host Ollama service must be reachable from containers at host.docker.internal:11434; configure host binding/firewall as needed, without exposing Ollama publicly. Rules mode works without Ollama. These services are local development prototypes, not authenticated public services. CI uses mock embeddings and inference; live model quality is unverified.
+
 ## Architecture
 
 Log input → deterministic classifier → evidence-linked findings → JSON report.
@@ -59,7 +67,8 @@ Log input → deterministic classifier → evidence-linked findings → JSON rep
 - [ ] Real-model quality evaluation
 - [x] LangGraph orchestration with bounded execution
 - [x] Lexical RAG knowledge base and read-only MCP tools
-- [ ] Dashboard and regression reporting
+- [x] Dashboard, REST API, semantic retrieval and Docker configuration
+- [ ] Regression history and release validation
 
 ## Data and safety
 

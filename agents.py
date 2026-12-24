@@ -16,14 +16,14 @@ class State(TypedDict, total=False):
     proposals: list
     report: dict
 
-def run_agents(log, infer):
+def run_agents(log, infer, retriever=retrieve):
     if len(log) > MAX_CHARS:
         raise ValueError("Log too large")
     def planner(s):
         baseline = analyze(s["log"])
         return {"baseline": baseline, "plan": sorted({f["subsystem"] for f in baseline["findings"]})}
     def retrieval(s):
-        return {"context": retrieve(s["log"])}
+        return {"context": retriever(s["log"])}
     def analyst(s):
         return {"proposals": infer(s["log"], {**s["baseline"], "retrieved_guidance": s["context"]})}
     def reporter(s):

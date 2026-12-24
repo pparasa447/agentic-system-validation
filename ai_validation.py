@@ -1,6 +1,7 @@
 """Bounded local AI triage with evidence checking."""
 import argparse
 import json
+import os
 from pathlib import Path
 from typing import TypedDict
 from urllib.request import Request, urlopen
@@ -23,7 +24,7 @@ def ollama(log, baseline, model):
         ],
         "options": {"temperature": 0}
     }
-    req = Request("http://127.0.0.1:11434/api/chat",
+    req = Request(os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/") + "/api/chat",
                   data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
     with urlopen(req, timeout=120) as response:
         result = json.loads(response.read(1000000))
