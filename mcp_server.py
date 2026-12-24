@@ -37,5 +37,12 @@ def correlate_telemetry(events: list[dict], offsets: dict[str,float]) -> dict:
         raise ValueError("Too many events")
     return align(events,offsets)
 
+from graphics import report as graphics_report
+
+@server.tool()
+def analyze_graphics(gfxinfo_text: str, surface_latency_text: str) -> dict:
+    """Analyze supplied Android frame timing exports without device access."""
+    return graphics_report(gfxinfo_text,surface_latency_text)
+
 if __name__ == "__main__":
     server.run(transport="stdio")

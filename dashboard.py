@@ -121,3 +121,23 @@ if "trace_result" in st.session_state:
     if "comparison" in result:
         st.dataframe(result["comparison"])
     st.download_button("Download trace HTML report",html_report(result),"trace_metrics.html","text/html")
+
+from graphics import report as graphics_report
+st.header("Android graphics frame analysis")
+gfx=st.file_uploader("gfxinfo framestats",type=["txt","log"],key="gfx")
+sf=st.file_uploader("SurfaceFlinger layer latency",type=["txt","log"],key="sf")
+if st.button("Analyze graphics frames"):
+    st.session_state.pop("graphics_report",None)
+    try:
+        if not gfx or not sf or max(gfx.size,sf.size)>8000000:
+            raise ValueError("Missing or oversized input")
+        st.session_state["graphics_report"]=graphics_report(gfx.getvalue().decode(),sf.getvalue().decode())
+    except ValueError:
+        st.error("Invalid graphics export")
+if "graphics_report" in st.session_state:
+    gr=st.session_state["graphics_report"]
+    st.metric("App deadline misses",gr["app_deadline_misses"])
+    st.metric("Observed layer FPS",gr["surface"]["observed_fps"])
+    st.dataframe(gr["app_frames"])
+    st.dataframe(gr["surface"]["frames"])
+    st.download_button("Download graphics report",html_report(gr),"graphics.html","text/html")

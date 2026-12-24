@@ -183,3 +183,17 @@ python native_trace.py turbostat sample_logs/traces/turbostat_per_cpu.txt --ai
 ```
 
 Fixed SQL covers scheduler runtime by CPU/UTID, runnable-state duration (a wakeup-to-run proxy, not exact wakeup latency), Android frame duration/jank labels, GPU slices, CPU frequency samples and idle-state transition counts. Missing tables/tracks are reported; idle transition counts are not time-weighted C-state residency. Per-CPU turbostat includes reported residency percentages. Query results are bounded and may omit events. Clock alignment helper accepts explicit per-source offsets in seconds; callers must convert Perfetto nanoseconds to seconds and establish clock anchors. It does not automatically synchronize captures. Optional LangGraph lexical RAG uses truncated metric evidence and returns unverified hypotheses. MCP accepts supplied text and event objects only, not raw paths or arbitrary SQL. Native binary execution and real trace schema compatibility require local validation; unit tests use a fake query adapter.
+
+## Android graphics frame analysis
+
+Collect on an authorized Android device (replace package and layer with actual values):
+
+```bash
+adb shell dumpsys gfxinfo com.example.app framestats > captures/gfxinfo.txt
+adb shell dumpsys SurfaceFlinger --list
+adb shell 'dumpsys SurfaceFlinger --latency "EXACT_LAYER_NAME"' > captures/surface_latency.txt
+python graphics.py captures/gfxinfo.txt captures/surface_latency.txt
+python graphics.py sample_logs/graphics/gfxinfo.txt sample_logs/graphics/surface_latency.txt
+```
+
+Supports app intended/actual VSYNC, CPU phase proxies, submit-to-GPU-completion interval, app deadline misses, layer presentation intervals and observed FPS. Missing/sentinel timestamps are not treated as valid. SurfaceFlinger latency availability and format vary by Android version. Full dumpsys output is not a latency export. Native Perfetto adds bounded frame-token and graphics slice queries for investigation; exact app-to-SF token joins, SF VSYNC attribution, GPU execution duration and physical scanout latency are not yet reconstructed. App and layer samples are independent. All examples are synthetic. API POST /graphics, Streamlit graphics section and MCP analyze_graphics accept supplied exports.

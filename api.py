@@ -83,3 +83,15 @@ def trace_request(request: TraceRequest):
         return result
     except ValueError:
         raise HTTPException(400,"Invalid or unsupported trace export") from None
+
+from graphics import report as graphics_report
+class GraphicsRequest(BaseModel):
+    gfxinfo: str = Field(max_length=8000000)
+    surface_latency: str = Field(max_length=8000000)
+
+@app.post("/graphics")
+def graphics_request(request: GraphicsRequest):
+    try:
+        return graphics_report(request.gfxinfo,request.surface_latency)
+    except ValueError:
+        raise HTTPException(400,"Invalid graphics export") from None
