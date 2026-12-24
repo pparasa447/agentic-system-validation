@@ -1,0 +1,1 @@
+"""Specialized bounded diagnostic nodes."""

@@ -20,6 +20,7 @@ jobs:
       - run: python validation.py sample_logs/system.log
 
       - run: python benchmark.py
+      - run: python -m system_validation sample_logs/supervisor.json
       - run: docker build -t validation-ci .
         if: matrix.python-version == '3.12'
 

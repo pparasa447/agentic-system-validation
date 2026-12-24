@@ -201,3 +201,29 @@ Supports app intended/actual VSYNC, CPU phase proxies, submit-to-GPU-completion 
 ## Frame lifecycle investigation
 
 Run `python frame_lifecycle.py sample_logs/graphics/lifecycle.json` or `python frame_lifecycle.py captures/workload.perfetto-trace --native`. The native path joins actual surface and display timeline rows by display frame token, and expected rows by surface token/layer. Missing or ambiguous matches are reported. Native SQL is bounded and schema-dependent; physical display IDs and explicitly attributed stages must be supplied in normalized JSON when available. The synthetic fixture demonstrates all eight stages; native extraction does not yet attribute VSYNC, RenderThread, GPU or fence slices to tokens automatically. No inferred stage timing is fabricated. Percentiles use nearest rank; jank labels are preserved from the trace. Dashboard supports interactive waterfall for explicit stage rows; POST /graphics/lifecycle accepts normalized JSON. Optional CLI --ai --turbostat FILE --rapl FILE passes capture-level summaries to LangGraph (RAPL JSON is a pair of telemetry snapshots); no synchronized per-frame power attribution. Actual trace validation remains necessary.
+
+## Modular supervisor architecture
+
+The new `system_validation` package provides a shared evidence model and conditional LangGraph routing. Existing root-level modules remain the compatibility implementation layer; this is an incremental refactor, not a wholesale relocation.
+
+```mermaid
+flowchart TD
+ S[Supervisor] --> R[Conditional sequential routing]
+ R --> C[Connectivity specialist]
+ R --> P[Power specialist]
+ R --> G[Graphics specialist]
+ R --> F[Performance specialist]
+ C --> E[Correlation and evidence collection]
+ P --> E
+ G --> E
+ F --> E
+ E --> A[Optional lexical RAG and RCA]
+ A --> O[Report]
+```
+
+```bash
+python -m system_validation sample_logs/supervisor.json
+python -m system_validation sample_logs/supervisor.json --ai
+```
+
+POST /investigate accepts the same JSON bundle in rules mode; Streamlit supports optional local AI. Specialists are deterministic nodes, not independent LLMs. The supervisor routes sequentially, then aggregates evidence and optionally invokes one model call. Existing CLI/API/MCP interfaces are unchanged. Correlation uses existing timestamp links for logs; other evidence is capture-level. The model receives at most 12 truncated evidence records, with line references to those summaries, not original trace rows. Native trace extraction remains a separate CLI. Full migration of collectors and analyzers into packages, installed wheel packaging, live hardware and model validation remain future work.

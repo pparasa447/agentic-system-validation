@@ -164,3 +164,19 @@ if "lifecycle_result" in st.session_state:
             st.altair_chart(alt.Chart(alt.Data(values=rows)).mark_bar().encode(x="start_ms:Q",x2="end_ms:Q",y="stage:N",tooltip=["stage","start_ms","duration_ms"]).interactive(),use_container_width=True)
         st.json(frame)
     st.download_button("Download lifecycle report",html_report(lr),"lifecycle.html","text/html")
+
+from system_validation.orchestrator import run as supervisor_run
+st.header("Unified supervisor investigation")
+bundle=st.file_uploader("Investigation JSON bundle",type=["json"],key="supervisor_bundle")
+use_ai=st.checkbox("Enable local AI investigation",key="supervisor_ai")
+if bundle and st.button("Run supervisor"):
+    st.session_state.pop("supervisor_report",None)
+    try:
+        from ai_validation import ollama
+        if bundle.size>16000000: raise ValueError("Too large")
+        st.session_state["supervisor_report"]=supervisor_run(json.loads(bundle.getvalue()),(lambda log,ctx:ollama(log,ctx,"qwen2.5:3b")) if use_ai else None)
+    except (ValueError,TypeError,KeyError,AttributeError,OSError,RuntimeError):
+        st.error("Investigation unavailable")
+if "supervisor_report" in st.session_state:
+    st.json(st.session_state["supervisor_report"])
+    st.download_button("Download unified report",html_report(st.session_state["supervisor_report"]),"investigation.html","text/html")

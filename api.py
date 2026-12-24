@@ -107,3 +107,11 @@ def lifecycle_request(request: LifecycleRequest):
         return reconstruct(**request.model_dump())
     except (ValueError,TypeError,KeyError,AttributeError):
         raise HTTPException(400,"Invalid lifecycle data") from None
+
+from system_validation.orchestrator import run as supervisor_run
+@app.post("/investigate")
+def investigate_request(inputs: dict):
+    try:
+        return supervisor_run(inputs)
+    except (ValueError,TypeError,KeyError,AttributeError):
+        raise HTTPException(400,"Invalid investigation input") from None

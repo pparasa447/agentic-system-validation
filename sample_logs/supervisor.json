@@ -1,0 +1,8 @@
+{
+  "logs": {
+    "kernel": "2026-01-01T09:00:00Z USB disconnect\n2026-01-01T09:00:01Z thermal throttling active",
+    "android": "2026-01-01T09:00:02Z frame deadline missed"
+  },
+  "turbostat": "CPU Busy% PkgWatt\n- 40 15\n0 40 -",
+  "perfetto_csv": "metric,value\nframe_duration_ms,25\n"
+}
