@@ -1,0 +1,4 @@
+1767258000.000  123  456 I SurfaceFlinger: workload started
+1767258005.000  123  456 W SurfaceFlinger: frame deadline missed
+1767258009.000  123  456 W validation: benchmark regression score=850 baseline=1100
+1767258020.000  123  456 I validation: workload stopped

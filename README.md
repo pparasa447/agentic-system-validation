@@ -74,6 +74,20 @@ python replay_logs.py sample_logs/complex/wifi_roaming.log --delay 0.1
 
 Replay emits incremental rule findings with original line numbers. It simulates streaming, not live capture or streaming LLM inference. To analyze your own Linux logs, export a bounded, sanitized journal excerpt locally (for example, journalctl -k -n 100 --no-pager), review it for sensitive identifiers, and upload it to the dashboard. Keep input within 24,000 characters.
 
+## Advanced multi-source diagnostics
+
+Capture locally with explicit user action (requires journal permissions or an authorized ADB device). Capture is duration-bounded, not byte-bounded; use a short duration on noisy devices. Review and sanitize output before analysis or sharing. Never commit captures.
+
+```bash
+mkdir -p captures
+python capture_logs.py linux captures/kernel.log --seconds 30
+python capture_logs.py android captures/android.log --seconds 30
+python advanced.py sample_logs/performance/kernel.log sample_logs/performance/android.log
+python advanced.py sample_logs/performance/kernel.log sample_logs/performance/android.log --ai
+```
+
+The two performance fixtures are synthetic synchronized traces of thermal throttling, RAPL constraints, GPU timeout and frame deadline misses. The advanced CLI accepts up to 8 MB of files, chunks by complete lines (12,000 characters), preserves source and line references, and correlates timezone-aware ISO or epoch timestamps within ten seconds. Synchronize device clocks first. Correlation is bounded to 64 subsequent events and 1,000 links; it does not prove causation. AI is optional and processes at most eight finding-containing chunks by default; priority is a transparent 0–2 evidence heuristic, not calibrated confidence. The advanced CLI is separate from the dashboard and existing RAG pipeline. Capture does not perform simultaneous analysis; run analysis after capture. Real hardware and live model testing remain manual.
+
 ## API and Docker
 
 ```bash

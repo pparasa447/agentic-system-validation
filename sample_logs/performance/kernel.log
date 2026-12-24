@@ -1,0 +1,5 @@
+2026-01-01T09:00:00Z kernel: workload started
+2026-01-01T09:00:04Z kernel: thermal thermal_zone0: throttling active
+2026-01-01T09:00:06Z kernel: RAPL power limit throttling
+2026-01-01T09:00:08Z kernel: i915 GPU engine timeout
+2026-01-01T09:00:20Z kernel: workload stopped
