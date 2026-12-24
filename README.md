@@ -62,6 +62,18 @@ python agents.py sample_logs/system.log
 
 The agents CLI uses lexical retrieval. Choose semantic mode in the dashboard or API for vector retrieval. The semantic index is ephemeral and rebuilt per request.
 
+## Realistic scenario library
+
+Five timestamped synthetic traces model dock resume/AER and USB recovery, WLAN roaming, Android memory pressure, Bluetooth/WLAN coexistence, and a healthy suspend/resume control. They include routine background events and cross-subsystem sequences. No logs are captured from Intel or other real devices; identifiers and measurements are illustrative. The manifest records scenario-level expected subsystem labels and injected event line numbers, not verified root causes.
+
+```bash
+python scenario_benchmark.py
+python agents.py sample_logs/complex/thunderbolt_resume.log
+python replay_logs.py sample_logs/complex/wifi_roaming.log --delay 0.1
+```
+
+Replay emits incremental rule findings with original line numbers. It simulates streaming, not live capture or streaming LLM inference. To analyze your own Linux logs, export a bounded, sanitized journal excerpt locally (for example, journalctl -k -n 100 --no-pager), review it for sensitive identifiers, and upload it to the dashboard. Keep input within 24,000 characters.
+
 ## API and Docker
 
 ```bash

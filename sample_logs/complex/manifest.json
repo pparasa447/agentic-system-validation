@@ -1,0 +1,97 @@
+[
+  {
+    "file": "thunderbolt_resume.log",
+    "expected_subsystems": [
+      "pcie",
+      "usb"
+    ],
+    "description": "Dock resume failure; PCIe AER precedes USB loss.",
+    "event_lines": [
+      8,
+      16,
+      24,
+      32,
+      40,
+      48,
+      56,
+      64,
+      72,
+      80
+    ],
+    "line_count": 80,
+    "origin": "synthetic"
+  },
+  {
+    "file": "wifi_roaming.log",
+    "expected_subsystems": [
+      "wifi"
+    ],
+    "description": "Roaming under traffic; association timeout followed by recovery.",
+    "event_lines": [
+      8,
+      16,
+      24,
+      32,
+      40,
+      48,
+      56,
+      64
+    ],
+    "line_count": 64,
+    "origin": "synthetic"
+  },
+  {
+    "file": "android_memory_pressure.log",
+    "expected_subsystems": [
+      "memory"
+    ],
+    "description": "Android workload under memory pressure; kernel OOM event.",
+    "event_lines": [
+      8,
+      16,
+      24,
+      32,
+      40,
+      48,
+      56,
+      64
+    ],
+    "line_count": 64,
+    "origin": "synthetic"
+  },
+  {
+    "file": "bluetooth_coexistence.log",
+    "expected_subsystems": [
+      "bluetooth",
+      "wifi"
+    ],
+    "description": "Concurrent audio and WLAN load; pairing and association failures.",
+    "event_lines": [
+      8,
+      16,
+      24,
+      32,
+      40,
+      48,
+      56,
+      64
+    ],
+    "line_count": 64,
+    "origin": "synthetic"
+  },
+  {
+    "file": "healthy_suspend.log",
+    "expected_subsystems": [],
+    "description": "Negative control: routine suspend and resume without known failure patterns.",
+    "event_lines": [
+      8,
+      16,
+      24,
+      32,
+      40,
+      48
+    ],
+    "line_count": 48,
+    "origin": "synthetic"
+  }
+]

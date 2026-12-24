@@ -11,7 +11,9 @@ st.title("Agentic System Validation")
 st.caption("Local diagnostic prototype. Hypotheses are not confirmed root causes.")
 mode = st.selectbox("Analysis mode", ["rules","lexical","semantic"])
 upload = st.file_uploader("Upload synthetic or sanitized log", type=["log","txt"])
-manual = st.text_area("Or paste log text", max_chars=24000)
+examples = Path(__file__).parent / "sample_logs" / "complex"
+example = st.selectbox("Built-in synthetic scenario", ["None"] + sorted(p.name for p in examples.glob("*.log")))
+manual = st.text_area("Or paste log text", value=(examples / example).read_text() if example != "None" else "", max_chars=24000, key="log_" + example)
 save_history = st.checkbox("Save summary counts locally (opt-in)")
 if st.button("Analyze"):
     st.session_state.pop("report", None)
