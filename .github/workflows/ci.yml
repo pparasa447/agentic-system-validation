@@ -17,5 +17,17 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python validation.py sample_logs/system.log
 
+      - run: python benchmark.py
       - run: docker build -t validation-ci .
+        if: matrix.python-version == '3.12'
+
+      - run: |
+          docker run -d --name validation-smoke -p 127.0.0.1:8000:8000 validation-ci
+          trap "docker rm -f validation-smoke" EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health; then exit 0; fi
+            sleep 2
+          done
+          docker logs validation-smoke
+          exit 1
         if: matrix.python-version == '3.12'

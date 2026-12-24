@@ -55,6 +55,12 @@ Rules mode requires no model. Lexical and semantic modes require Ollama and `oll
 
 Docker: `docker compose up --build`. Dashboard: http://localhost:8501. API: http://localhost:8000/docs. For AI modes the host Ollama service must be reachable from containers at host.docker.internal:11434; configure host binding/firewall as needed, without exposing Ollama publicly. Rules mode works without Ollama. These services are local development prototypes, not authenticated public services. CI uses mock embeddings and inference; live model quality is unverified.
 
+## Release candidate 1.0.0-rc.1
+
+Run `python benchmark.py` for synthetic baseline precision, recall, F1 and timing. The ten cases include a deliberately unsupported Wi-Fi phrasing; this is not a real-world accuracy claim. Run `python system_tools.py cpu` (Linux only) for fixed read-only diagnostics; other choices are pci, usb, network and memory. Missing utilities are reported, not installed automatically. The dashboard optionally saves summary counts in a local SQLite file in your home directory; no raw logs are stored. Container history is not persisted across container replacement by default.
+
+Full tests: `python -m unittest discover -s tests -v` after installing requirements-app.txt. CI includes MCP stdio handshake and tool invocation, mocked model/embedding tests and a Docker API health smoke test. Live Ollama quality remains a manual release gate. See CHANGELOG.md and SECURITY.md.
+
 ## Architecture
 
 Log input → deterministic classifier → evidence-linked findings → JSON report.
@@ -68,7 +74,8 @@ Log input → deterministic classifier → evidence-linked findings → JSON rep
 - [x] LangGraph orchestration with bounded execution
 - [x] Lexical RAG knowledge base and read-only MCP tools
 - [x] Dashboard, REST API, semantic retrieval and Docker configuration
-- [ ] Regression history and release validation
+- [x] Opt-in regression history and synthetic benchmark
+- [ ] Stable release after live validation
 
 ## Data and safety
 
