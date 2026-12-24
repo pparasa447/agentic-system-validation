@@ -16,8 +16,23 @@ Python 3.11+; no external dependencies.
 git clone https://github.com/pparasa447/agentic-system-validation.git
 cd agentic-system-validation
 python3 validation.py sample_logs/system.log
-python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -p 'test_validation.py' -v
 ```
+
+## Local AI analysis (Phase 2)
+
+Install Ollama from https://ollama.com and start its local service. Then:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-ai.txt
+ollama pull qwen2.5:3b
+python ai_validation.py sample_logs/system.log
+python -m unittest discover -s tests -v
+```
+
+LangGraph runs a bounded classify → propose → report workflow. The local model proposes hypotheses; the verifier checks line references and attaches original evidence. It does not establish that the hypothesis is true. No commands are executed. CI uses a mock inference function, so real model quality and availability require separate local testing. Inputs are limited to 24,000 characters. The rule-only CLI still needs no dependencies.
 
 ## Architecture
 
@@ -27,8 +42,9 @@ Log input → deterministic classifier → evidence-linked findings → JSON rep
 
 - [x] Baseline log triage and unit tests
 - [x] GitHub Actions workflow configuration
-- [ ] Local LLM analysis with structured output and evaluation
-- [ ] LangGraph orchestration with bounded execution
+- [x] Local LLM integration and structured output
+- [ ] Real-model quality evaluation
+- [x] LangGraph orchestration with bounded execution
 - [ ] RAG knowledge base and MCP tools
 - [ ] Dashboard and regression reporting
 
