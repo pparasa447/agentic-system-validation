@@ -28,7 +28,10 @@ def ollama(log, baseline, model):
                   data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
     with urlopen(req, timeout=120) as response:
         result = json.loads(response.read(1000000))
-    return json.loads(result["message"]["content"])["hypotheses"]
+    proposals = json.loads(result["message"]["content"])["hypotheses"]
+    if not isinstance(proposals, list):
+        raise ValueError("Invalid model response: hypotheses must be a list")
+    return proposals
 
 def verify(log, proposals):
     lines = log.splitlines()
@@ -45,9 +48,9 @@ def verify(log, proposals):
     return accepted
 
 def run(log, infer):
-    from langgraph.graph import StateGraph, START, END
     if len(log) > MAX_CHARS:
         raise ValueError("Log exceeds 24000 characters; split into smaller inputs.")
+    from langgraph.graph import StateGraph, START, END
     def classify(state):
         return {"baseline": analyze(state["log"])}
     def propose(state):

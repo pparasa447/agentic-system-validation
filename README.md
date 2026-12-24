@@ -1,84 +1,121 @@
 # Agentic System Validation
 
 [![Python CI](https://github.com/pparasa447/agentic-system-validation/actions/workflows/ci.yml/badge.svg)](https://github.com/pparasa447/agentic-system-validation/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-blue)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-An open-source system validation project exploring evidence-grounded AI agents for regression testing and failure triage.
+**Evidence-grounded system log triage using local LLMs, LangGraph, RAG and MCP.**
 
-## Current implementation
+An independent engineering portfolio project by Pratap Parasa. Release candidate 1.0.0-rc.1 (source preparation; not a published stable release).
 
-Phase 1: deterministic Python log classification for PCIe, USB, Wi-Fi, Bluetooth and memory. Findings include original evidence, line numbers and suggested diagnostic checks. These are hypotheses, not confirmed root causes. No known patterns does not mean a system passed validation.
+## Features
+
+- Deterministic PCIe, USB, WLAN, Bluetooth and memory log classification.
+- Local Ollama inference with original log line references and unverified diagnostic hypotheses.
+- Lexical and ChromaDB semantic retrieval over five original diagnostic notes.
+- Streamlit dashboard, FastAPI REST service, JSON reports and opt-in SQLite summary history.
+- Read-only MCP tools and separate allowlisted Linux diagnostics.
+- Docker Compose and automated Python, API, MCP and container checks.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  UI[Streamlit dashboard] --> S[Shared service]
+  API[FastAPI] --> S
+  S --> R[Rule classifier]
+  S --> P[LangGraph planner]
+  P --> K[Lexical or semantic retrieval]
+  K --> A[Ollama analysis]
+  A --> V[Line reference verification]
+  V --> J[JSON report]
+  R --> J
+  K --> C[(ChromaDB / local notes)]
+  MCP[MCP stdio server] --> R
+  MCP --> L[Lexical retrieval]
+```
+
+The graph is bounded and uses one LLM call, not independent autonomous agents. Linux diagnostics are separate CLI tools.
 
 ## Quick start
 
-Python 3.11+; no external dependencies.
+Python 3.11 or 3.12. Rule-only analysis needs no third-party dependencies.
 
 ```bash
 git clone https://github.com/pparasa447/agentic-system-validation.git
 cd agentic-system-validation
 python3 validation.py sample_logs/system.log
-python3 -m unittest discover -s tests -p 'test_validation.py' -v
-```
-
-## Local AI analysis (Phase 2)
-
-Install Ollama from https://ollama.com and start its local service. Then:
-
-```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements-ai.txt
-ollama pull qwen2.5:3b
-python ai_validation.py sample_logs/system.log
-python -m unittest discover -s tests -p 'test_ai_validation.py' -v
+pip install -r requirements-app.txt
+python -m unittest discover -s tests -v
+streamlit run dashboard.py
 ```
 
-LangGraph runs a bounded classify → propose → report workflow. The local model proposes hypotheses; the verifier checks line references and attaches original evidence. It does not establish that the hypothesis is true. No commands are executed. CI uses a mock inference function, so real model quality and availability require separate local testing. Inputs are limited to 24,000 characters. The rule-only CLI still needs no dependencies.
-
-## Phase 3: Retrieval and MCP
-
-After installing requirements-ai.txt and starting Ollama:
+Open http://localhost:8501. Choose rules mode for offline analysis. Install and start [Ollama](https://ollama.com) for AI modes:
 
 ```bash
+ollama pull qwen2.5:3b
+ollama pull nomic-embed-text
 python agents.py sample_logs/system.log
-python mcp_server.py
 ```
 
-The MCP server uses stdio; configure an MCP client to launch the Python interpreter in your virtual environment with the absolute path to mcp_server.py. Tools classify_log and search_knowledge accept text only. They do not execute commands or access arbitrary files.
+The agents CLI uses lexical retrieval. Choose semantic mode in the dashboard or API for vector retrieval. The semantic index is ephemeral and rebuilt per request.
 
-The retrieval baseline ranks five original diagnostic notes by token overlap and injects selected notes into the LLM context. This is lexical RAG, not embedding-based retrieval. The planner, retrieval, analyst and reporter are bounded graph nodes, with one LLM call; no autonomous hardware execution or independent multi-LLM agents yet. Tests mock inference and call tool functions directly; protocol and real-model testing remain outstanding.
+## API and Docker
 
-## Phase 4: Web application
+```bash
+uvicorn api:app --host 127.0.0.1 --port 8000
+# In another terminal:
+curl -X POST http://localhost:8000/analyze -H 'Content-Type: application/json' -d '{"log":"USB disconnect","mode":"rules"}'
+```
 
-Install app dependencies with `pip install -r requirements-app.txt`. Run `streamlit run dashboard.py` for the dashboard or `uvicorn api:app` for REST endpoints and Swagger docs at http://127.0.0.1:8000/docs.
+Swagger: http://localhost:8000/docs. Modes: rules, lexical, semantic. Maximum input: 24,000 characters.
 
-Rules mode requires no model. Lexical and semantic modes require Ollama and `ollama pull qwen2.5:3b`; semantic mode also requires `ollama pull nomic-embed-text`. Semantic search uses an ephemeral Chroma collection with explicit local embeddings; it rebuilds the five-note index per request. Distances are not confidence scores.
+```bash
+docker compose up --build
+```
 
-Docker: `docker compose up --build`. Dashboard: http://localhost:8501. API: http://localhost:8000/docs. For AI modes the host Ollama service must be reachable from containers at host.docker.internal:11434; configure host binding/firewall as needed, without exposing Ollama publicly. Rules mode works without Ollama. These services are local development prototypes, not authenticated public services. CI uses mock embeddings and inference; live model quality is unverified.
+Dashboard: localhost:8501; API: localhost:8000. For AI modes, containers must reach host Ollama via host.docker.internal:11434. Configure binding and firewall locally; do not expose Ollama publicly. OLLAMA_URL overrides the trusted operator-configured endpoint. Container history is not persisted across replacement by default.
 
-## Release candidate 1.0.0-rc.1
+## MCP and Linux tools
 
-Run `python benchmark.py` for synthetic baseline precision, recall, F1 and timing. The ten cases include a deliberately unsupported Wi-Fi phrasing; this is not a real-world accuracy claim. Run `python system_tools.py cpu` (Linux only) for fixed read-only diagnostics; other choices are pci, usb, network and memory. Missing utilities are reported, not installed automatically. The dashboard optionally saves summary counts in a local SQLite file in your home directory; no raw logs are stored. Container history is not persisted across container replacement by default.
+Configure an MCP client to launch the virtual environment Python executable with the absolute path to mcp_server.py using stdio. Available tools: classify_log and search_knowledge. Neither executes commands.
 
-Full tests: `python -m unittest discover -s tests -v` after installing requirements-app.txt. CI includes MCP stdio handshake and tool invocation, mocked model/embedding tests and a Docker API health smoke test. Live Ollama quality remains a manual release gate. See CHANGELOG.md and SECURITY.md.
+```bash
+python system_tools.py cpu
+python system_tools.py pci
+python system_tools.py usb
+```
 
-## Architecture
+Linux only; also supports network and memory. Missing utilities are reported. No sudo or shell execution.
 
-Log input → deterministic classifier → evidence-linked findings → JSON report.
+## Evaluation and quality
 
-## Roadmap
+```bash
+python benchmark.py
+python -m unittest discover -s tests -v
+```
 
-- [x] Baseline log triage and unit tests
-- [x] GitHub Actions workflow configuration
-- [x] Local LLM integration and structured output
-- [ ] Real-model quality evaluation
-- [x] LangGraph orchestration with bounded execution
-- [x] Lexical RAG knowledge base and read-only MCP tools
-- [x] Dashboard, REST API, semantic retrieval and Docker configuration
-- [x] Opt-in regression history and synthetic benchmark
-- [ ] Stable release after live validation
+The ten-case synthetic baseline is designed to yield 90% exact match, 100% precision, 87.5% recall and 93.3% F1; run the benchmark to reproduce. These are not LLM accuracy or real-world compliance metrics. CI tests mocked inference and embeddings, API requests, MCP stdio and Docker API health. Consult the CI badge for current results.
 
-## Data and safety
+## Repository map
 
-Sample logs are synthetic. Do not submit confidential logs, credentials or proprietary test data. Future execution agents will use allowlisted commands and human approval for state-changing operations.
+| File | Responsibility |
+| --- | --- |
+| validation.py | Rule classifier |
+| ai_validation.py / agents.py | Local inference and orchestration |
+| knowledge.py / semantic.py | Retrieval |
+| mcp_server.py | MCP tools |
+| api.py / dashboard.py / service.py | Application interfaces |
+| system_tools.py / history.py / benchmark.py | Diagnostics, history, evaluation |
+| tests/ | Automated checks |
 
-This is an independent personal project, not affiliated with any employer.
+## Release gates and safety
+
+- Verify latest CI, live Ollama inference, semantic retrieval, dashboard and real Linux diagnostics before stable release.
+- Model suggestions are hypotheses; line verification does not establish causal truth. No known patterns does not mean a system passed validation.
+- Use synthetic or sanitized logs only. Do not expose unauthenticated services publicly.
+- Dependencies use version ranges, not a reproducible lockfile. See [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md).
+
+MIT licensed. Independent personal project; not affiliated with any employer.

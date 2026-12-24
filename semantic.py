@@ -18,7 +18,11 @@ def semantic_retrieve(query, limit=3, embedder=embed):
     if not query.strip() or limit <= 0:
         return []
     docs = json.loads(Path(__file__).with_name("knowledge_base.json").read_text())
+    if not docs:
+        return []
     vectors = embedder([d["text"] for d in docs] + [query])
+    if not isinstance(vectors, list) or len(vectors) != len(docs) + 1:
+        raise ValueError("Unexpected embedding count")
     client = chromadb.EphemeralClient()
     name = "kb_" + uuid4().hex
     collection = client.create_collection(name, embedding_function=None)

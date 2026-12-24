@@ -1,4 +1,5 @@
 import json
+import sqlite3
 from history import record, recent
 from pathlib import Path
 from collections import Counter
@@ -22,7 +23,10 @@ if st.button("Analyze"):
             with st.spinner("Analyzing"):
                 st.session_state["report"] = report(log, mode)
                 if save_history:
-                    record(Path.home() / ".validation_history.db", mode, st.session_state["report"])
+                    try:
+                        record(Path.home() / ".validation_history.db", mode, st.session_state["report"])
+                    except (OSError, sqlite3.Error):
+                        st.warning("Analysis succeeded, but history could not be saved.")
         except Exception:
             st.error("Analysis failed. Check input and local model availability.")
 if "report" in st.session_state:
@@ -36,4 +40,7 @@ if "report" in st.session_state:
     st.download_button("Download JSON report", json.dumps(result, indent=2), "report.json", "application/json")
 
 if st.checkbox("Show local regression history"):
-    st.dataframe(recent(Path.home() / ".validation_history.db"))
+    try:
+        st.dataframe(recent(Path.home() / ".validation_history.db"))
+    except (OSError, sqlite3.Error):
+        st.warning("History is unavailable.")
