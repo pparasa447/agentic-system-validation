@@ -34,6 +34,19 @@ python -m unittest discover -s tests -v
 
 LangGraph runs a bounded classify → propose → report workflow. The local model proposes hypotheses; the verifier checks line references and attaches original evidence. It does not establish that the hypothesis is true. No commands are executed. CI uses a mock inference function, so real model quality and availability require separate local testing. Inputs are limited to 24,000 characters. The rule-only CLI still needs no dependencies.
 
+## Phase 3: Retrieval and MCP
+
+After installing requirements-ai.txt and starting Ollama:
+
+```bash
+python agents.py sample_logs/system.log
+python mcp_server.py
+```
+
+The MCP server uses stdio; configure an MCP client to launch the Python interpreter in your virtual environment with the absolute path to mcp_server.py. Tools classify_log and search_knowledge accept text only. They do not execute commands or access arbitrary files.
+
+The retrieval baseline ranks five original diagnostic notes by token overlap and injects selected notes into the LLM context. This is lexical RAG, not embedding-based retrieval. The planner, retrieval, analyst and reporter are bounded graph nodes, with one LLM call; no autonomous hardware execution or independent multi-LLM agents yet. Tests mock inference and call tool functions directly; protocol and real-model testing remain outstanding.
+
 ## Architecture
 
 Log input → deterministic classifier → evidence-linked findings → JSON report.
@@ -45,7 +58,7 @@ Log input → deterministic classifier → evidence-linked findings → JSON rep
 - [x] Local LLM integration and structured output
 - [ ] Real-model quality evaluation
 - [x] LangGraph orchestration with bounded execution
-- [ ] RAG knowledge base and MCP tools
+- [x] Lexical RAG knowledge base and read-only MCP tools
 - [ ] Dashboard and regression reporting
 
 ## Data and safety

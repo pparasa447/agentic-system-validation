@@ -1,0 +1,22 @@
+[
+  {
+    "id": "pcie-01",
+    "text": "PCIe link timeout: inspect negotiated link speed, width, AER counters and firmware compatibility."
+  },
+  {
+    "id": "usb-01",
+    "text": "USB disconnect or enumeration error: inspect cable, power budget, hub and controller logs."
+  },
+  {
+    "id": "wifi-01",
+    "text": "WLAN WiFi association timeout: inspect authentication, signal strength and driver logs."
+  },
+  {
+    "id": "bt-01",
+    "text": "Bluetooth pairing failure: inspect controller state, pairing agent and profile compatibility."
+  },
+  {
+    "id": "mem-01",
+    "text": "Out of memory OOM: inspect memory pressure, process RSS and kernel OOM logs."
+  }
+]
