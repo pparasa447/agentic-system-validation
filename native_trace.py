@@ -9,6 +9,7 @@ from trace_metrics import TURBO, numeric
 from advanced import correlate
 
 QUERIES={
+ "expected_frame_tokens": "SELECT ts,dur,display_frame_token,surface_frame_token,layer_name FROM expected_frame_timeline_slice WHERE dur>0 ORDER BY ts LIMIT 1000",
  "frame_tokens": "SELECT ts,dur,display_frame_token,surface_frame_token,layer_name,jank_type FROM actual_frame_timeline_slice WHERE dur>0 ORDER BY ts LIMIT 1000",
  "graphics_slices": "SELECT ts,dur,name,track_id FROM slice WHERE dur>0 AND (name LIKE '%Choreographer#doFrame%' OR name LIKE '%DrawFrame%' OR name LIKE '%VSYNC%' OR name LIKE '%SurfaceFlinger%') ORDER BY ts LIMIT 1000",
  "scheduling": "SELECT cpu, utid, SUM(dur)/1e6 AS runtime_ms, COUNT(*) AS slices FROM sched WHERE dur>0 GROUP BY cpu,utid ORDER BY runtime_ms DESC LIMIT 100",

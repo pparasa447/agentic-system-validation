@@ -1,0 +1,112 @@
+{
+  "actual": [
+    {
+      "ts": 1000000000,
+      "dur": 14000000,
+      "display_id": "internal",
+      "display_frame_token": 1,
+      "surface_frame_token": 11,
+      "layer_name": "demo",
+      "jank_type": "None"
+    },
+    {
+      "ts": 1000000000,
+      "dur": 16666667,
+      "display_id": "internal",
+      "display_frame_token": 1,
+      "surface_frame_token": 0
+    },
+    {
+      "ts": 1020000000,
+      "dur": 25000000,
+      "display_id": "external",
+      "display_frame_token": 2,
+      "surface_frame_token": 12,
+      "layer_name": "demo",
+      "jank_type": "App Deadline Missed"
+    },
+    {
+      "ts": 1020000000,
+      "dur": 33333334,
+      "display_id": "external",
+      "display_frame_token": 2,
+      "surface_frame_token": 0
+    }
+  ],
+  "expected": [
+    {
+      "ts": 1000000000,
+      "dur": 16666667,
+      "display_id": "internal",
+      "display_frame_token": 1,
+      "surface_frame_token": 11,
+      "layer_name": "demo"
+    }
+  ],
+  "stages": [
+    {
+      "stage": "vsync_app",
+      "ts": 1000000000,
+      "dur": 1000000,
+      "display_id": "internal",
+      "display_frame_token": 1,
+      "surface_frame_token": 11
+    },
+    {
+      "stage": "ui",
+      "ts": 1002000000,
+      "dur": 1000000,
+      "display_id": "internal",
+      "display_frame_token": 1,
+      "surface_frame_token": 11
+    },
+    {
+      "stage": "renderthread",
+      "ts": 1004000000,
+      "dur": 1000000,
+      "display_id": "internal",
+      "display_frame_token": 1,
+      "surface_frame_token": 11
+    },
+    {
+      "stage": "gpu",
+      "ts": 1006000000,
+      "dur": 1000000,
+      "display_id": "internal",
+      "display_frame_token": 1,
+      "surface_frame_token": 11
+    },
+    {
+      "stage": "acquire_fence",
+      "ts": 1008000000,
+      "dur": 1000000,
+      "display_id": "internal",
+      "display_frame_token": 1,
+      "surface_frame_token": 11
+    },
+    {
+      "stage": "vsync_sf",
+      "ts": 1010000000,
+      "dur": 1000000,
+      "display_id": "internal",
+      "display_frame_token": 1,
+      "surface_frame_token": 11
+    },
+    {
+      "stage": "composition",
+      "ts": 1012000000,
+      "dur": 1000000,
+      "display_id": "internal",
+      "display_frame_token": 1,
+      "surface_frame_token": 11
+    },
+    {
+      "stage": "present_fence",
+      "ts": 1014000000,
+      "dur": 1000000,
+      "display_id": "internal",
+      "display_frame_token": 1,
+      "surface_frame_token": 11
+    }
+  ]
+}

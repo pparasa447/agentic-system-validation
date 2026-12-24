@@ -95,3 +95,15 @@ def graphics_request(request: GraphicsRequest):
         return graphics_report(request.gfxinfo,request.surface_latency)
     except ValueError:
         raise HTTPException(400,"Invalid graphics export") from None
+
+from frame_lifecycle import reconstruct
+class LifecycleRequest(BaseModel):
+    actual: list[dict] = Field(max_length=4000)
+    expected: list[dict] = Field(default_factory=list,max_length=4000)
+    stages: list[dict] = Field(default_factory=list,max_length=4000)
+@app.post("/graphics/lifecycle")
+def lifecycle_request(request: LifecycleRequest):
+    try:
+        return reconstruct(**request.model_dump())
+    except (ValueError,TypeError,KeyError,AttributeError):
+        raise HTTPException(400,"Invalid lifecycle data") from None

@@ -141,3 +141,26 @@ if "graphics_report" in st.session_state:
     st.dataframe(gr["app_frames"])
     st.dataframe(gr["surface"]["frames"])
     st.download_button("Download graphics report",html_report(gr),"graphics.html","text/html")
+
+from frame_lifecycle import reconstruct
+import altair as alt
+st.header("Frame lifecycle waterfall")
+life=st.file_uploader("Normalized lifecycle JSON",type=["json"],key="lifecycle")
+if life and st.button("Reconstruct frames"):
+    st.session_state.pop("lifecycle_result",None)
+    try:
+        if life.size>8000000: raise ValueError("Too large")
+        st.session_state["lifecycle_result"]=reconstruct(**json.loads(life.getvalue()))
+    except (ValueError,TypeError,KeyError,AttributeError):
+        st.error("Invalid lifecycle export")
+if "lifecycle_result" in st.session_state:
+    lr=st.session_state["lifecycle_result"]
+    st.json(lr["displays"])
+    if lr["frames"]:
+        idx=st.selectbox("Frame index",range(len(lr["frames"])))
+        frame=lr["frames"][idx]
+        rows=[{**s,"end_ms":s["start_ms"]+s["duration_ms"]} for s in frame["stages"]]
+        if rows:
+            st.altair_chart(alt.Chart(alt.Data(values=rows)).mark_bar().encode(x="start_ms:Q",x2="end_ms:Q",y="stage:N",tooltip=["stage","start_ms","duration_ms"]).interactive(),use_container_width=True)
+        st.json(frame)
+    st.download_button("Download lifecycle report",html_report(lr),"lifecycle.html","text/html")
