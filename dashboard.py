@@ -98,3 +98,26 @@ if os.environ.get("ENABLE_LIVE_CAPTURE")=="1":
             st.error("Capture unavailable")
 else:
     st.caption("Live capture disabled. Set ENABLE_LIVE_CAPTURE=1 only on a trusted local host.")
+
+from trace_metrics import summarize, compare_metrics
+st.header("Perfetto and turbostat analysis")
+trace_kind=st.selectbox("Trace export format",["turbostat","perfetto"])
+trace_file=st.file_uploader("Candidate trace export",type=["txt","log","csv"],key="trace_candidate")
+trace_base=st.file_uploader("Optional baseline trace export",type=["txt","log","csv"],key="trace_baseline")
+if st.button("Analyze trace metrics"):
+    st.session_state.pop("trace_result",None)
+    try:
+        if not trace_file or any(f.size>8000000 for f in [trace_file,trace_base] if f):
+            raise ValueError("Missing or oversized export")
+        result=summarize(trace_file.getvalue().decode("utf-8"),trace_kind)
+        if trace_base:
+            result["comparison"]=compare_metrics(summarize(trace_base.getvalue().decode("utf-8"),trace_kind),result)
+        st.session_state["trace_result"]=result
+    except (ValueError,UnicodeError):
+        st.error("Invalid or unsupported trace export")
+if "trace_result" in st.session_state:
+    result=st.session_state["trace_result"]
+    st.dataframe([{"metric":k,**v} for k,v in result["metrics"].items()])
+    if "comparison" in result:
+        st.dataframe(result["comparison"])
+    st.download_button("Download trace HTML report",html_report(result),"trace_metrics.html","text/html")

@@ -1,0 +1,5 @@
+metric,value
+frame_duration_ms,24
+frame_duration_ms,28
+cpu_freq_mhz,1900
+cpu_busy_pct,40

@@ -67,3 +67,19 @@ async def stream_request(source: Literal["linux","android"]):
         except (OSError,ValueError):
             yield 'data: {"error":"Capture unavailable"}\n\n'
     return StreamingResponse(events(),media_type="text/event-stream")
+
+from trace_metrics import summarize, compare_metrics
+class TraceRequest(BaseModel):
+    kind: Literal["turbostat","perfetto"]
+    text: str = Field(max_length=8000000)
+    baseline: str | None = Field(default=None,max_length=8000000)
+
+@app.post("/trace/metrics")
+def trace_request(request: TraceRequest):
+    try:
+        result=summarize(request.text,request.kind)
+        if request.baseline is not None:
+            result["comparison"]=compare_metrics(summarize(request.baseline,request.kind),result)
+        return result
+    except ValueError:
+        raise HTTPException(400,"Invalid or unsupported trace export") from None

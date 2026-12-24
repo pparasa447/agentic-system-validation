@@ -158,3 +158,16 @@ ENABLE_LIVE_CAPTURE=1 streamlit run dashboard.py
 ```
 
 Live streaming is opt-in, limited to 15 seconds or 1,000 lines per request, and displays raw logs; it does not run continuous AI inference. Enable only on trusted local hosts with journalctl or authorized adb access. Docker does not automatically expose host hardware or device logs. RAPL energy and supported GPU sysfs counters are read-only and may be unavailable; power estimates assume at most one counter wrap and no reset. Regression comparison counts detected events, not normalized rates or compliance outcomes. API is unauthenticated and intended for localhost only; use an external request-size limit if deploying behind a proxy. HTML reports contain supplied log evidence; review before sharing.
+
+## Perfetto and turbostat performance analysis
+
+Use dedicated numeric parsers instead of regex error classification. Turbostat supports whitespace-delimited aggregate rows (CPU/Core/Package identifiers absent or '-') with repeated headers. Capture summary-only output on a supported Linux host, e.g. `turbostat --Summary --interval 1 --num_iterations 10` (permissions and options depend on installed version). Do not commit real captures.
+
+Perfetto accepts normalized CSV exports with columns metric,value, not raw binary traces. Open a trace in Perfetto UI or local Trace Processor and run the fixed SQL examples in perfetto_sql/; export results as CSV. FrameTimeline and cpufreq tracks must exist. Other accepted metrics (cpu_busy_pct, jank_pct, idle_residency_pct) require separately computed exports. Frequency samples and frame durations are unweighted; no scheduler residency or jank classification is inferred automatically.
+
+```bash
+python trace_metrics.py turbostat sample_logs/traces/turbostat_candidate.txt --baseline sample_logs/traces/turbostat_baseline.txt
+python trace_metrics.py perfetto sample_logs/traces/perfetto_candidate.csv --baseline sample_logs/traces/perfetto_baseline.csv
+```
+
+Dashboard: Perfetto and turbostat analysis section. API: POST /trace/metrics with kind, text and optional baseline. Reports include mean/min/max, sample counts, units, source line references and baseline deltas. Compare like-for-like workloads and sample intervals. All bundled traces are synthetic. Raw trace processing, automatic time alignment, AI interpretation of numeric summaries and actual hardware validation remain future work.
