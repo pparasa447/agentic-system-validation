@@ -227,3 +227,7 @@ python -m system_validation sample_logs/supervisor.json --ai
 ```
 
 POST /investigate accepts the same JSON bundle in rules mode; Streamlit supports optional local AI. Specialists are deterministic nodes, not independent LLMs. The supervisor routes sequentially, then aggregates evidence and optionally invokes one model call. Existing CLI/API/MCP interfaces are unchanged. Correlation uses existing timestamp links for logs; other evidence is capture-level. The model receives at most 12 truncated evidence records, with line references to those summaries, not original trace rows. Native trace extraction remains a separate CLI. Full migration of collectors and analyzers into packages, installed wheel packaging, live hardware and model validation remain future work.
+
+## Docker, Kubernetes and AWS
+
+Run the ten-case classification benchmark as a non-root batch job. [Run locally or deploy to Amazon EKS through ECR](deploy/README.md). The GitHub workflow builds and tests the container without cloud credentials. AWS execution is opt-in.
