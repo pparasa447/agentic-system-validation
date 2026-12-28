@@ -231,3 +231,7 @@ POST /investigate accepts the same JSON bundle in rules mode; Streamlit supports
 ## Docker, Kubernetes and AWS
 
 Run the ten-case classification benchmark as a non-root batch job. [Run locally or deploy to Amazon EKS through ECR](deploy/README.md). The GitHub workflow builds and tests the container without cloud credentials. AWS execution is opt-in.
+
+## Machine learning extension
+
+Train unsupervised Isolation Forest and optional PyTorch reconstruction models on grouped, normalized performance telemetry; export anomaly scores and trend graphs. See [ML guide](ML_GUIDE.md) for reproduction, data contracts and limitations.
