@@ -1,0 +1,13 @@
+numpy==2.3.5
+pandas==2.2.3
+scikit-learn==1.8.0
+torch>=2.6,<3
+fastapi>=0.115
+pydantic>=2.10
+matplotlib>=3.9
+streamlit>=1.42
+uvicorn
+httpx>=0.27,<1
+joblib
+pytest
+mlflow-skinny>=3,<4

@@ -10,6 +10,8 @@ An independent engineering portfolio project by Pratap Parasa. Release candidate
 
 ## Features
 
+- [Synthetic telemetry ML benchmark](telemetry_ml/README.md) with scikit-learn, PyTorch and a standalone scoring API.
+
 - Deterministic PCIe, USB, WLAN, Bluetooth and memory log classification.
 - Local Ollama inference with original log line references and unverified diagnostic hypotheses.
 - Lexical and ChromaDB semantic retrieval over five original diagnostic notes.
