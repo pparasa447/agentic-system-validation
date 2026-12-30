@@ -64,3 +64,19 @@ Each of 18 simulated devices has 240 samples. Three 15-second events per device 
 See example.json for exact scores. The supervised model learns the simulator's repeated slowdown signature. All devices share one generator and event schedule. Time and device ID are excluded, but nearby readings are correlated. These are per-reading results. They cannot establish incident detection rates or performance on real devices. Library versions may affect reproduction.
 
 For a follow-up experiment, vary event shapes and test on unseen workloads. Measure alert delay, false alarms per hour and missed incidents. An alert alone cannot identify root cause. Compare matched builds and inspect traces before attributing a slowdown to a code change.
+
+## Stress test and uncertainty
+
+Run `python -m telemetry_ml.stress` after training. See [example output](stress_example.json). A fresh seed generates 24 devices with 72 events over 1.6 device-hours. The second pass adds 8 degrees Celsius to the sensor readings while keeping underlying events, missingness, models and thresholds fixed. This simulates a sensor offset. It does not model the physics of thermal throttling.
+
+| Detector | F1 original / shifted | Events hit original / shifted | False starts per hour original / shifted |
+|---|---:|---:|---:|
+| Forest | .936 / .940 | 72 / 72 | 7.50 / 8.13 |
+| Autoencoder | .770 / .815 | 72 / 72 | 43.13 / 76.25 |
+| Isolation Forest | .634 / .666 | 70 / 70 | 142.50 / 176.88 |
+
+An event is hit if any alarm is active during it. Median delay uses only detected events, including zero for an alarm already active at onset. A false start is an alarm rising outside an event. A persistent alarm can therefore inflate event coverage. Read these alongside per-second precision and recall.
+
+The autoencoder's F1 improves even as false starts increase. A deployment decision should include an alert budget. Try requiring two consecutive positives and measure how many extra seconds that costs. Tune on calibration devices before evaluating on fresh data.
+
+The 95% percentile intervals resample 24 whole device traces with replacement 1,000 times and recompute pooled F1. This preserves within-device dependence. They measure simulator sampling variability conditional on one fitted model. To compare conditions statistically, bootstrap the paired difference using identical device draws.

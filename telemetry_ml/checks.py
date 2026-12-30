@@ -31,3 +31,11 @@ def test_serving(tmp_path):
         assert client.post("/score", json={"samples": window}).status_code == 422
     finally:
         api.app.dependency_overrides.clear()
+
+
+def test_event_boundaries():
+    from .stress import incident_metrics, interval
+
+    assert incident_metrics([1, 1, 0, 0, 1], [0, 1, 0, 1, 0]) == (2, [1], 1)
+    assert incident_metrics([0, 1], [0, 1]) == (1, [0], 0)
+    assert interval([[1, 0, 0]] * 4) == [1, 1]
